@@ -41,10 +41,16 @@ android {
             // AppBundle tasks usually contain "bundle" in their name
             //noinspection WrongGradleMethod
             val isBuildingBundle = gradle.startParameter.taskNames.any { it.lowercase().contains("bundle") }
+            // -PonlyArm64=true -> cuma build arm64-v8a, tanpa universal APK (hemat waktu/ukuran)
+            val onlyArm64 = project.findProperty("onlyArm64") == "true"
             isEnable = !isBuildingBundle
             reset()
-            include("arm64-v8a", "x86_64")
-            isUniversalApk = true
+            if (onlyArm64) {
+                include("arm64-v8a")
+            } else {
+                include("arm64-v8a", "x86_64")
+            }
+            isUniversalApk = !onlyArm64
         }
     }
 

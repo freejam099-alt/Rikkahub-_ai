@@ -70,22 +70,22 @@ jobs:
           fi
           test -s app/google-services.json || { echo "google-services.json kosong"; exit 1; }
 
-      - name: Gradle Build Release
+      - name: Gradle Build Release (arm64 only)
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease -PonlyArm64=true
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: release-apk
-          path: app/build/outputs/apk/release/*.apk
+          name: release-apk-arm64
+          path: app/build/outputs/apk/release/*arm64*.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/*.apk
+          files: app/build/outputs/apk/release/*arm64*.apk
           fail_on_unmatched_files: true
           generate_release_notes: true
