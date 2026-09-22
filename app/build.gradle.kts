@@ -32,7 +32,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            // sinkron dengan splits abi: -PonlyArm64=true -> cuma arm64-v8a
+            if (project.findProperty("onlyArm64") == "true") {
+                abiFilters += listOf("arm64-v8a")
+            } else {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
         }
     }
 
