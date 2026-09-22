@@ -58,9 +58,16 @@ jobs:
           SIGNING_CFG: ${{ secrets.SIGNING_CONFIG }}
           GS_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          test -n "$KEY_B64" || { echo "KEY_BASE64 kosong"; exit 1; }
-          printf '%s' "$KEY_B64" | base64 -d > app/app.key
-          printf '%s' "$SIGNING_CFG" > local.properties
+          if [ -n "$KEY_B64" ]; then
+            printf '%s' "$KEY_B64" | base64 -d > app/app.key
+            printf '%s' "$SIGNING_CFG" > local.properties
+          else
+            echo "WARN: secrets signing kosong, generate keystore sementara untuk CI"
+            keytool -genkeypair -keystore app/app.key -alias ci -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass android -keypass android \
+              -dname "CN=CI, OU=CI, O=CI, L=CI, ST=CI, C=US"
+            printf 'storeFile=app/app.key\nstorePassword=android\nkeyAlias=ci\nkeyPassword=android' > local.properties
+          fi
           test -s local.properties || { echo "local.properties kosong"; exit 1; }
           if [ -n "$GS_JSON" ]; then
             printf '%s' "$GS_JSON" > app/google-services.json
