@@ -1398,4 +1398,6 @@
   <string name="setting_search_unknown_provider">Unknown</string>
   <string name="setting_search_preset_requires_key">Requires API key – see details for info</string>
   <string name="setting_search_preset_bing_desc">Free local Bing search, no API key needed</string>
+    <string name="setting_display_page_material_glass_title">Material Glass</string>
+    <string name="setting_display_page_material_glass_desc">Glass effect on the chat input, toolbars and floating buttons (Android 13+)</string>
 </resources>

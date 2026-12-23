@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.translator
 
+import me.rerere.rikkahub.ui.components.glass.appGlassFabElevation
+import me.rerere.rikkahub.ui.components.glass.appGlassContainer
+import me.rerere.rikkahub.ui.components.glass.appGlass
+import me.rerere.rikkahub.ui.components.glass.AppGlassHost
 import android.content.ClipData
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Clipboard
@@ -80,124 +84,126 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(R.string.translator_page_title))
-                },
-                navigationIcon = {
-                    BackButton()
-                },
-                actions = {
-                    ModelSelector(
-                        modelId = settings.translateModeId,
-                        onSelect = {
-                            vm.updateSettings(settings.copy(translateModeId = it.id))
-                        },
-                        providers = settings.providers,
-                        type = ModelType.CHAT,
-                        onlyIcon = true,
-                    )
-                }
-            )
-        },
-        bottomBar = {
-            BottomBar(
-                translating = translating,
-                onTranslate = {
-                    vm.translate()
-                },
-                onCancelTranslation = {
-                    vm.cancelTranslation()
-                },
-                onLanguageSelected = {
-                    vm.updateTargetLanguage(it)
-                },
-                targetLanguage = targetLanguage
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxSize()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // 输入区域
-            Column {
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { vm.updateInputText(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.translator_page_input_placeholder)) },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Transparent,
-                        unfocusedBorderColor = Color.Transparent,
-                        disabledBorderColor = Color.Transparent
-                    ),
-                    maxLines = 10,
-                    textStyle = MaterialTheme.typography.headlineSmall,
+    AppGlassHost {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(stringResource(R.string.translator_page_title))
+                    },
+                    navigationIcon = {
+                        BackButton()
+                    },
+                    actions = {
+                        ModelSelector(
+                            modelId = settings.translateModeId,
+                            onSelect = {
+                                vm.updateSettings(settings.copy(translateModeId = it.id))
+                            },
+                            providers = settings.providers,
+                            type = ModelType.CHAT,
+                            onlyIcon = true,
+                        )
+                    }
                 )
+            },
+            bottomBar = {
+                BottomBar(
+                    translating = translating,
+                    onTranslate = {
+                        vm.translate()
+                    },
+                    onCancelTranslation = {
+                        vm.cancelTranslation()
+                    },
+                    onLanguageSelected = {
+                        vm.updateTargetLanguage(it)
+                    },
+                    targetLanguage = targetLanguage
+                )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .padding(paddingValues)
+                    .fillMaxSize()
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // 输入区域
+                Column {
+                    OutlinedTextField(
+                        value = inputText,
+                        onValueChange = { vm.updateInputText(it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.translator_page_input_placeholder)) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            disabledBorderColor = Color.Transparent
+                        ),
+                        maxLines = 10,
+                        textStyle = MaterialTheme.typography.headlineSmall,
+                    )
 
-                FilledTonalButton(
-                    onClick = {
-                        scope.launch {
-                            clipboard.getClipEntry()?.clipData?.getText()?.let {
-                                vm.updateInputText(it)
+                    FilledTonalButton(
+                        onClick = {
+                            scope.launch {
+                                clipboard.getClipEntry()?.clipData?.getText()?.let {
+                                    vm.updateInputText(it)
+                                }
                             }
                         }
+                    ) {
+                        Icon(HugeIcons.Clipboard, null)
+                        Text("粘贴文本", modifier = Modifier.padding(start = 4.dp))
                     }
-                ) {
-                    Icon(HugeIcons.Clipboard, null)
-                    Text("粘贴文本", modifier = Modifier.padding(start = 4.dp))
                 }
-            }
 
-            // 翻译进度条
-            Crossfade(translating) { isTranslating ->
-                if (isTranslating) {
-                    LinearWavyProgressIndicator(
+                // 翻译进度条
+                Crossfade(translating) { isTranslating ->
+                    if (isTranslating) {
+                        LinearWavyProgressIndicator(
+                            modifier = Modifier
+                                .padding(8.dp)
+                                .fillMaxWidth()
+                        )
+                    } else {
+                        HorizontalDivider()
+                    }
+                }
+
+                // 翻译结果
+                SelectionContainer {
+                    Text(
+                        text = translatedText.ifEmpty {
+                            stringResource(R.string.translator_page_result_placeholder)
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier
-                            .padding(8.dp)
                             .fillMaxWidth()
+                            .padding(8.dp)
                     )
-                } else {
-                    HorizontalDivider()
                 }
-            }
 
-            // 翻译结果
-            SelectionContainer {
-                Text(
-                    text = translatedText.ifEmpty {
-                        stringResource(R.string.translator_page_result_placeholder)
-                    },
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                )
-            }
-
-            AnimatedVisibility(translatedText.isNotBlank()) {
-                FilledTonalButton(
-                    onClick = {
-                        scope.launch {
-                            clipboard.setClipEntry(
-                                ClipEntry(
-                                    ClipData.newPlainText(
-                                        null, translatedText
+                AnimatedVisibility(translatedText.isNotBlank()) {
+                    FilledTonalButton(
+                        onClick = {
+                            scope.launch {
+                                clipboard.setClipEntry(
+                                    ClipEntry(
+                                        ClipData.newPlainText(
+                                            null, translatedText
+                                        )
                                     )
                                 )
-                            )
+                            }
                         }
+                    ) {
+                        Icon(HugeIcons.Clipboard, null)
+                        Text("复制翻译结果", modifier = Modifier.padding(start = 4.dp))
                     }
-                ) {
-                    Icon(HugeIcons.Clipboard, null)
-                    Text("复制翻译结果", modifier = Modifier.padding(start = 4.dp))
                 }
             }
         }
@@ -306,8 +312,9 @@ private fun BottomBar(
                         onTranslate()
                     }
                 },
-                containerColor = BottomAppBarDefaults.bottomAppBarFabColor,
-                elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation()
+                modifier = Modifier.appGlass(16.dp),
+                containerColor = appGlassContainer(BottomAppBarDefaults.bottomAppBarFabColor),
+                elevation = appGlassFabElevation()
             ) {
                 if (!translating) {
                     Row(

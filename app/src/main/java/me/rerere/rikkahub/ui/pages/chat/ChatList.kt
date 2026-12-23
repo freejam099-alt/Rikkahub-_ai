@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.components.glass.appGlassToolbarColors
+import me.rerere.rikkahub.ui.components.glass.appGlassContainer
+import me.rerere.rikkahub.ui.components.glass.appGlass
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Tick01
 import me.rerere.hugeicons.stroke.ArrowDown01
@@ -442,6 +445,8 @@ private fun ChatListNormal(
             ) {
                 HorizontalFloatingToolbar(
                     expanded = true,
+                    modifier = Modifier.appGlass(32.dp),
+                    colors = appGlassToolbarColors(),
                 ) {
                     Tooltip(
                         tooltip = {
@@ -772,11 +777,12 @@ private fun BoxScope.MessageJumper(
                         state.scrollToItem(0)
                     }
                 },
+                modifier = Modifier.appGlass(50.dp),
                 shape = CircleShape,
                 tonalElevation = 4.dp,
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(
+                color = appGlassContainer(MaterialTheme.colorScheme.surfaceColorAtElevation(
                     4.dp
-                ).copy(alpha = 0.65f)
+                ).copy(alpha = 0.65f))
             ) {
                 Icon(
                     imageVector = HugeIcons.ArrowUpDouble,
@@ -795,11 +801,12 @@ private fun BoxScope.MessageJumper(
                         )
                     }
                 },
+                modifier = Modifier.appGlass(50.dp),
                 shape = CircleShape,
                 tonalElevation = 4.dp,
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(
+                color = appGlassContainer(MaterialTheme.colorScheme.surfaceColorAtElevation(
                     4.dp
-                ).copy(alpha = 0.65f)
+                ).copy(alpha = 0.65f))
             ) {
                 Icon(
                     imageVector = HugeIcons.ArrowUp01,
@@ -814,10 +821,11 @@ private fun BoxScope.MessageJumper(
                         state.animateScrollToItem(state.firstVisibleItemIndex + 1)
                     }
                 },
+                modifier = Modifier.appGlass(50.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(
+                color = appGlassContainer(MaterialTheme.colorScheme.surfaceColorAtElevation(
                     4.dp
-                ).copy(alpha = 0.65f)
+                ).copy(alpha = 0.65f))
             ) {
                 Icon(
                     imageVector = HugeIcons.ArrowDown01,
@@ -832,10 +840,11 @@ private fun BoxScope.MessageJumper(
                         state.scrollToItem(state.layoutInfo.totalItemsCount - 1)
                     }
                 },
+                modifier = Modifier.appGlass(50.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(
+                color = appGlassContainer(MaterialTheme.colorScheme.surfaceColorAtElevation(
                     4.dp
-                ).copy(alpha = 0.65f),
+                ).copy(alpha = 0.65f)),
             ) {
                 Icon(
                     imageVector = HugeIcons.ArrowDownDouble,

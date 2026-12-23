@@ -77,6 +77,9 @@ fun RikkahubTheme(
     }
     val extendColors = if (darkTheme) ExtendDarkColors else ExtendLightColors
 
+    val context = LocalContext.current
+    val typography = remember(context) { Typography.withFontFamily(appFontFamily(context)) }
+
     // 更新状态栏图标颜色
     val view = LocalView.current
     val activity = view.context.getActivity()
@@ -106,7 +109,7 @@ fun RikkahubTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorSchemeConverted,
-            typography = Typography,
+            typography = typography,
             content = content,
             motionScheme = MotionScheme.expressive()
         )

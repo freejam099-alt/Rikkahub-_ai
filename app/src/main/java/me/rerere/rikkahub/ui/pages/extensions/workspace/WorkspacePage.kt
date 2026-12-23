@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import me.rerere.rikkahub.ui.components.glass.appGlassFabElevation
+import me.rerere.rikkahub.ui.components.glass.appGlassContainer
+import me.rerere.rikkahub.ui.components.glass.appGlass
+import androidx.compose.material3.FloatingActionButtonDefaults
+import me.rerere.rikkahub.ui.components.glass.AppGlassHost
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,41 +69,48 @@ fun WorkspacePage(vm: WorkspaceVM = koinViewModel()) {
     var editTarget by remember { mutableStateOf<WorkspaceEntity?>(null) }
     var deleteTarget by remember { mutableStateOf<WorkspaceEntity?>(null) }
 
-    Scaffold(
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.workspace_page_title)) },
-                navigationIcon = { BackButton() },
-                scrollBehavior = scrollBehavior,
-                colors = CustomColors.topBarColors,
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(HugeIcons.Add01, contentDescription = null)
-            }
-        },
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor,
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding + PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (workspaces.isEmpty()) {
-                item {
-                    EmptyWorkspaceState()
-                }
-            }
-
-            items(workspaces, key = { it.id }) { workspace ->
-                WorkspaceCard(
-                    workspace = workspace,
-                    onRename = { editTarget = workspace },
-                    onDelete = { deleteTarget = workspace },
-                    onOpen = { navController.navigate(Screen.WorkspaceDetail(workspace.id)) },
+    AppGlassHost {
+        Scaffold(
+            topBar = {
+                LargeFlexibleTopAppBar(
+                    title = { Text(stringResource(R.string.workspace_page_title)) },
+                    navigationIcon = { BackButton() },
+                    scrollBehavior = scrollBehavior,
+                    colors = CustomColors.topBarColors,
                 )
+            },
+            floatingActionButton = {
+                FloatingActionButton(
+                onClick = { showAddDialog = true },
+                modifier = Modifier.appGlass(16.dp),
+                containerColor = appGlassContainer(FloatingActionButtonDefaults.containerColor),
+                elevation = appGlassFabElevation(),
+            ) {
+                    Icon(HugeIcons.Add01, contentDescription = null)
+                }
+            },
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            containerColor = CustomColors.topBarColors.containerColor,
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = innerPadding + PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (workspaces.isEmpty()) {
+                    item {
+                        EmptyWorkspaceState()
+                    }
+                }
+
+                items(workspaces, key = { it.id }) { workspace ->
+                    WorkspaceCard(
+                        workspace = workspace,
+                        onRename = { editTarget = workspace },
+                        onDelete = { deleteTarget = workspace },
+                        onOpen = { navController.navigate(Screen.WorkspaceDetail(workspace.id)) },
+                    )
+                }
             }
         }
     }

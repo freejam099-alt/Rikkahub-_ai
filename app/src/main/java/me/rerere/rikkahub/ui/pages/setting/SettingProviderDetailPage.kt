@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.components.glass.appGlassToolbarColors
+import me.rerere.rikkahub.ui.components.glass.appGlass
+import me.rerere.rikkahub.ui.components.glass.AppGlassHost
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Package01
 import me.rerere.hugeicons.stroke.Connect
@@ -164,91 +167,93 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
         navController.popBackStack()
     }
 
-    Scaffold(
-        containerColor = CustomColors.topBarColors.containerColor,
-        topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    BackButton()
-                },
-                colors = CustomColors.topBarColors,
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AutoAIIcon(provider.name, modifier = Modifier.size(22.dp))
-                        Text(text = provider.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    AppGlassHost {
+        Scaffold(
+            containerColor = CustomColors.topBarColors.containerColor,
+            topBar = {
+                TopAppBar(
+                    navigationIcon = {
+                        BackButton()
+                    },
+                    colors = CustomColors.topBarColors,
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AutoAIIcon(provider.name, modifier = Modifier.size(22.dp))
+                            Text(text = provider.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    },
+                    actions = {
+                        val shareSheetState = rememberShareSheetState()
+                        ShareSheet(shareSheetState)
+                        IconButton(
+                            onClick = {
+                                shareSheetState.show(provider)
+                            }
+                        ) {
+                            Icon(HugeIcons.Share01, null)
+                        }
                     }
-                },
-                actions = {
-                    val shareSheetState = rememberShareSheetState()
-                    ShareSheet(shareSheetState)
-                    IconButton(
+                )
+            },
+            bottomBar = {
+                NavigationBar(
+                    containerColor = CustomColors.cardColorsOnSurfaceContainer.containerColor
+                ) {
+                    NavigationBarItem(
+                        selected = pager.currentPage == 0,
+                        label = { Text(stringResource(id = R.string.setting_provider_page_configuration)) },
+                        icon = { Icon(HugeIcons.Tools, null) },
                         onClick = {
-                            shareSheetState.show(provider)
+                            scope.launch {
+                                pager.animateScrollToPage(0)
+                            }
                         }
-                    ) {
-                        Icon(HugeIcons.Share01, null)
-                    }
+                    )
+                    NavigationBarItem(
+                        selected = pager.currentPage == 1,
+                        label = { Text(stringResource(id = R.string.setting_provider_page_models)) },
+                        icon = { Icon(HugeIcons.Package01, null) },
+                        onClick = {
+                            scope.launch {
+                                pager.animateScrollToPage(1)
+                            }
+                        }
+                    )
                 }
-            )
-        },
-        bottomBar = {
-            NavigationBar(
-                containerColor = CustomColors.cardColorsOnSurfaceContainer.containerColor
-            ) {
-                NavigationBarItem(
-                    selected = pager.currentPage == 0,
-                    label = { Text(stringResource(id = R.string.setting_provider_page_configuration)) },
-                    icon = { Icon(HugeIcons.Tools, null) },
-                    onClick = {
-                        scope.launch {
-                            pager.animateScrollToPage(0)
-                        }
-                    }
-                )
-                NavigationBarItem(
-                    selected = pager.currentPage == 1,
-                    label = { Text(stringResource(id = R.string.setting_provider_page_models)) },
-                    icon = { Icon(HugeIcons.Package01, null) },
-                    onClick = {
-                        scope.launch {
-                            pager.animateScrollToPage(1)
-                        }
-                    }
-                )
             }
-        }
-    ) {
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier
-                .padding(it)
-                .consumeWindowInsets(it)
-        ) { page ->
-            when (page) {
-                0 -> {
-                    SettingProviderConfigPage(
-                        provider = provider,
-                        onEdit = {
-                            onEdit(it)
-                            toaster.show(
-                                context.getString(R.string.setting_provider_page_save_success),
-                                type = ToastType.Success
-                            )
-                        },
-                        onDelete = {
-                            onDelete()
-                        }
-                    )
-                }
+        ) {
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier
+                    .padding(it)
+                    .consumeWindowInsets(it)
+            ) { page ->
+                when (page) {
+                    0 -> {
+                        SettingProviderConfigPage(
+                            provider = provider,
+                            onEdit = {
+                                onEdit(it)
+                                toaster.show(
+                                    context.getString(R.string.setting_provider_page_save_success),
+                                    type = ToastType.Success
+                                )
+                            },
+                            onDelete = {
+                                onDelete()
+                            }
+                        )
+                    }
 
-                1 -> {
-                    SettingProviderModelPage(
-                        provider = provider,
-                        onEdit = onEdit
-                    )
+                    1 -> {
+                        SettingProviderModelPage(
+                            provider = provider,
+                            onEdit = onEdit
+                        )
+                    }
                 }
             }
         }
@@ -475,7 +480,9 @@ private fun ModelList(
             expanded = expanded,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .offset(y = -ScreenOffset),
+                .offset(y = -ScreenOffset)
+                .appGlass(32.dp),
+            colors = appGlassToolbarColors(),
         ) {
             AddModelButton(
                 models = modelList,

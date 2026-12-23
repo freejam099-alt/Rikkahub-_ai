@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.components.glass.isMaterialGlassActive
+import me.rerere.rikkahub.ui.components.glass.appGlass
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -235,12 +237,15 @@ fun ChatInput(
                 onFinishEdit = onFinishEditQueuedMessage,
                 onResume = onResumeMessageQueue,
             )
+            val materialGlass = isMaterialGlassActive()
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(containerShape)
                     .then(
-                        if (settings.displaySetting.enableBlurEffect) {
+                        if (materialGlass) {
+                            Modifier.appGlass(24.dp, hazeTintColor.copy(alpha = 0.6f))
+                        } else if (settings.displaySetting.enableBlurEffect) {
                             when (settings.displaySetting.backgroundEffectType) {
                                 BackgroundEffectType.BLUR -> Modifier.hazeBlur(
                                     input = HazeInput.Sources(hazeState),
@@ -266,7 +271,7 @@ fun ChatInput(
                 shape = containerShape,
                 tonalElevation = 0.dp,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                color = if (settings.displaySetting.enableBlurEffect) Color.Transparent else hazeTintColor,
+                color = if (materialGlass || settings.displaySetting.enableBlurEffect) Color.Transparent else hazeTintColor,
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

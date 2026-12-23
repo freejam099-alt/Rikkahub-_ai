@@ -1398,4 +1398,6 @@
   <string name="setting_search_unknown_provider">Tidak dikenal</string>
   <string name="setting_search_preset_requires_key">Memerlukan kunci API – lihat detail untuk info</string>
   <string name="setting_search_preset_bing_desc">Pencarian Bing lokal gratis, tanpa kunci API</string>
+    <string name="setting_display_page_material_glass_title">Material Glass</string>
+    <string name="setting_display_page_material_glass_desc">Efek kaca pada input chat, toolbar, dan tombol melayang (Android 13+)</string>
 </resources>

@@ -38,7 +38,7 @@ fun rememberChatFontFamily(displaySetting: DisplaySetting): FontFamily {
 }
 
 fun DisplaySetting.resolveChatFontFamily(context: Context): FontFamily = when (chatFontFamily) {
-    ChatFontFamily.DEFAULT -> FontFamily.Default
+    ChatFontFamily.DEFAULT -> appFontFamily(context)
     ChatFontFamily.SERIF -> FontFamily.Serif
     ChatFontFamily.MONOSPACE -> FontFamily.Monospace
     ChatFontFamily.CUSTOM -> loadCustomFontFamily(context, chatCustomFontPath) ?: FontFamily.Default

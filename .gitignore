@@ -17,3 +17,5 @@ app/google-services.json
 *.keystore
 build/
 **/build/
+# Font pribadi: disuntik saat build lewat GitHub Secrets
+app/src/main/assets/fonts/
