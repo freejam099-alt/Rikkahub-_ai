@@ -31,11 +31,9 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        ndk {
-            // sinkron dengan splits abi: -PonlyArm64=true -> cuma arm64-v8a
-            if (project.findProperty("onlyArm64") == "true") {
-                abiFilters += listOf("arm64-v8a")
-            } else {
+        // APK difilter lewat splits.abi di bawah; abiFilters hanya untuk AAB (keduanya tidak boleh bersamaan)
+        if (gradle.startParameter.taskNames.any { it.lowercase().contains("bundle") }) {
+            ndk {
                 abiFilters += listOf("arm64-v8a", "x86_64")
             }
         }
